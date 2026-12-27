@@ -402,7 +402,12 @@
           typing.remove();
 
           if (!res.ok) {
-            addBubble('err', data.error || `Erreur ${res.status}`);
+            const errMsg =
+              typeof data.error === 'string'
+                ? data.error
+                : data.error?.message ||
+                  (data.error ? JSON.stringify(data.error) : `Erreur ${res.status}`);
+            addBubble('err', errMsg);
           } else if (data.reply) {
             addBubble('ai', data.reply);
           } else if (data.handoff) {

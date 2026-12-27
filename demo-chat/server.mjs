@@ -44,8 +44,11 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
-    const baseUrl = (String(body.url || DEFAULT_URL)).trim().replace(/\/+$/, '')
-    const apiKey = (String(body.apiKey || DEFAULT_KEY)).trim()
+    let baseUrl = String(body.url || DEFAULT_URL).trim().replace(/\/+$/, '')
+    if (baseUrl && !/^https?:\/\//i.test(baseUrl)) {
+      baseUrl = `https://${baseUrl}`
+    }
+    const apiKey = String(body.apiKey || DEFAULT_KEY).replace(/\s+/g, '')
     const from = String(body.from || '').trim()
     const name = String(body.name || '').trim()
     const text = String(body.text || '').trim()
@@ -79,8 +82,13 @@ const server = http.createServer(async (req, res) => {
       const data = await upstream.json().catch(() => ({}))
       sendJson(res, upstream.status, data)
     } catch (err) {
+      const cause =
+        err && typeof err === 'object' && 'cause' in err && err.cause
+          ? err.cause.message || err.cause.code || String(err.cause)
+          : ''
+      const msg = err instanceof Error ? err.message : String(err)
       sendJson(res, 502, {
-        error: `Impossible de joindre AuraAI (${err instanceof Error ? err.message : String(err)})`,
+        error: `Impossible de joindre ${baseUrl} (${cause ? `${msg}: ${cause}` : msg})`,
       })
     }
     return
