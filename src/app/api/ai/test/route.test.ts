@@ -100,6 +100,18 @@ describe('POST /api/ai/test stored key reuse', () => {
     expect(h.validateCalls).toHaveLength(0)
   })
 
+  it('accepts a freshly entered Gemini key', async () => {
+    const res = await post({
+      provider: 'gemini',
+      model: 'gemini-2.0-flash',
+      api_key: 'AIza-test',
+    })
+    expect(res.status).toBe(200)
+    expect(h.validateCalls).toEqual([
+      { provider: 'gemini', apiKey: 'AIza-test', baseUrl: null },
+    ])
+  })
+
   it('accepts a freshly entered key for a new base URL', async () => {
     const res = await post({
       provider: 'openai_compatible',

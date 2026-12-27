@@ -10,9 +10,12 @@ import type { AiProvider } from './types'
  * BYO-key forker may want a cheaper/newer one — so these are only the
  * starting point, never a hard allow-list.
  */
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'] as const
+
 export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
   openai: 'gpt-5.4-mini',
   anthropic: 'claude-haiku-4-5-20251001',
+  gemini: 'gemini-2.5-flash',
   openai_compatible: 'model-id',
 }
 

@@ -63,7 +63,7 @@ const SECURITY_HEADERS = [
   },
 ] as const;
 
-const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP_LOCALE ?? "")
+const APP_LOCALE = ["en", "pt", "es", "ko", "fr"].includes(process.env.NEXT_PUBLIC_APP_LOCALE ?? "")
   ? (process.env.NEXT_PUBLIC_APP_LOCALE as string)
   : "en";
 
@@ -73,10 +73,9 @@ const nextConfig: NextConfig = {
       "@app-messages": `./messages/${APP_LOCALE}.json`,
     },
   },
-  // Emit a self-contained server bundle (.next/standalone) so the
-  // Docker image can run without node_modules or the Next CLI.
-  // Harmless outside Docker: `next start` keeps working as before.
-  output: "standalone",
+  // Emit a self-contained server bundle (.next/standalone) for Docker.
+  // Omit on Netlify so the OpenNext Netlify runtime handles deployment cleanly.
+  ...(process.env.NETLIFY ? {} : { output: "standalone" as const }),
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,

@@ -140,6 +140,19 @@ describe('POST /api/ai/config stored key reuse', () => {
     expect(h.updates).toHaveLength(0)
   })
 
+  it('saves a new Gemini config with a freshly entered key', async () => {
+    const res = await post({
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      api_key: 'AIza-new-key',
+    })
+    expect(res.status).toBe(200)
+    expect(h.validateCalls).toEqual([
+      { provider: 'gemini', apiKey: 'AIza-new-key', baseUrl: null },
+    ])
+    expect(h.updates[0]).toMatchObject({ provider: 'gemini', model: 'gemini-2.5-flash', api_key: 'enc:AIza-new-key' })
+  })
+
   it('saves a new base URL together with a freshly entered key', async () => {
     const res = await post({
       provider: 'openai_compatible',
