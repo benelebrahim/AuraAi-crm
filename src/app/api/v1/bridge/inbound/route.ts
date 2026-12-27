@@ -196,16 +196,13 @@ export async function POST(request: Request) {
 
     const nowIso = new Date().toISOString()
     const { error: msgErr } = await db.from('messages').insert({
-      account_id: accountId,
-      user_id: ownerUserId,
       conversation_id: conversationId,
-      contact_id: contactId,
       message_id: externalMessageId,
       sender_type: 'customer',
-      message_type: 'text',
+      content_type: 'text',
       content_text: text,
       status: 'delivered',
-      timestamp: nowIso,
+      created_at: nowIso,
     })
 
     if (msgErr) {
@@ -375,19 +372,19 @@ export async function POST(request: Request) {
 
     // 5. Persist outbound AI reply so it shows up in AuraAI Inbox
     const replyIso = new Date().toISOString()
-    await db.from('messages').insert({
-      account_id: accountId,
-      user_id: ownerUserId,
+    const { error: replyInsertErr } = await db.from('messages').insert({
       conversation_id: conversationId,
-      contact_id: contactId,
       message_id: `bridge-reply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      sender_type: 'agent',
-      message_type: 'text',
+      sender_type: 'bot',
+      content_type: 'text',
       content_text: replyText,
       status: 'sent',
       ai_generated: true,
-      timestamp: replyIso,
+      created_at: replyIso,
     })
+    if (replyInsertErr) {
+      console.error('[bridge/inbound] reply message insert error:', replyInsertErr)
+    }
 
     await db
       .from('conversations')
