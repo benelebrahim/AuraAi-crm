@@ -1,34 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const h = vi.hoisted(() => ({
-  generateContent: vi.fn(),
-  ctorOptions: [] as { apiKey?: string }[],
-}))
-
-vi.mock('@google/genai', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@google/genai')>()
-  return {
-    ...actual,
-    GoogleGenAI: class MockGoogleGenAI {
-      models = {
-        generateContent: h.generateContent,
-      }
-      constructor(opts: { apiKey?: string }) {
-        h.ctorOptions.push(opts)
-      }
-    },
-  }
-})
-
-import { ApiError } from '@google/genai'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateReply } from '../generate'
 import { AiError, type AiConfig } from '../types'
 
 function config(overrides: Partial<AiConfig> = {}): AiConfig {
   return {
     provider: 'gemini',
-    model: 'gemini-2.5-flash',
-    apiKey: 'AIza-test-key',
+    model: 'gemini-3.5-flash-lite',
+    apiKey: 'AQ.test-key',
     baseUrl: null,
     systemPrompt: null,
     isActive: true,
@@ -40,24 +18,52 @@ function config(overrides: Partial<AiConfig> = {}): AiConfig {
   }
 }
 
+function okResponse(json: unknown): Response {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => json,
+  } as unknown as Response
+}
+
+function errResponse(status: number, json: unknown): Response {
+  return {
+    ok: false,
+    status,
+    json: async () => json,
+  } as unknown as Response
+}
+
 beforeEach(() => {
-  h.generateContent.mockReset()
-  h.ctorOptions = []
+  vi.stubGlobal('fetch', vi.fn())
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 describe('generateReply — Google Gemini', () => {
-  it('calls @google/genai and normalizes text + usage', async () => {
-    h.generateContent.mockResolvedValue({
-      text: 'Bonjour, comment puis-je vous aider ?',
-      usageMetadata: {
-        promptTokenCount: 25,
-        candidatesTokenCount: 10,
-        totalTokenCount: 35,
-      },
-    })
+  it('calls the v1beta generateContent endpoint with x-goog-api-key and normalizes text + usage', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      okResponse({
+        candidates: [
+          {
+            content: {
+              parts: [{ text: 'Bonjour, comment puis-je vous aider ?' }],
+            },
+          },
+        ],
+        usageMetadata: {
+          promptTokenCount: 25,
+          candidatesTokenCount: 10,
+          totalTokenCount: 35,
+        },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
 
     const res = await generateReply({
-      config: config({ model: 'gemini-2.0-flash' }),
+      config: config({ model: 'gemini-3.5-flash-lite' }),
       systemPrompt: 'sys prompt',
       messages: [
         { role: 'assistant', content: 'Leading greeting to drop' },
@@ -68,27 +74,57 @@ describe('generateReply — Google Gemini', () => {
       ],
     })
 
-    expect(h.ctorOptions).toEqual([{ apiKey: 'AIza-test-key' }])
     expect(res).toEqual({
       text: 'Bonjour, comment puis-je vous aider ?',
       handoff: false,
       usage: { promptTokens: 25, completionTokens: 10, totalTokens: 35 },
     })
 
-    const call = h.generateContent.mock.calls[0][0]
-    expect(call.model).toBe('gemini-2.0-flash')
-    expect(call.config.systemInstruction).toBe('sys prompt')
-    expect(call.config.maxOutputTokens).toBe(1024)
-    expect(call.config.abortSignal).toBeInstanceOf(AbortSignal)
-    expect(call.contents).toEqual([
+    const [url, opts] = fetchMock.mock.calls[0]
+    expect(url).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+    )
+    expect(opts.headers['x-goog-api-key']).toBe('AQ.test-key')
+    expect(opts.signal).toBeInstanceOf(AbortSignal)
+
+    const body = JSON.parse(opts.body)
+    expect(body.systemInstruction).toEqual({ parts: [{ text: 'sys prompt' }] })
+    expect(body.generationConfig).toEqual({ maxOutputTokens: 1024 })
+    expect(body.contents).toEqual([
       { role: 'user', parts: [{ text: 'Bonjour\n\nJe veux un rendez-vous' }] },
       { role: 'model', parts: [{ text: 'Bien sûr' }] },
       { role: 'user', parts: [{ text: 'Demain matin ?' }] },
     ])
   })
 
+  it('strips a leading models/ prefix from the model name', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      okResponse({
+        candidates: [{ content: { parts: [{ text: 'OK' }] } }],
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await generateReply({
+      config: config({ model: 'models/gemini-3.5-flash-lite' }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'ping' }],
+    })
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+    )
+  })
+
   it('detects and strips the handoff sentinel', async () => {
-    h.generateContent.mockResolvedValue({ text: '[[HANDOFF]]' })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        okResponse({
+          candidates: [{ content: { parts: [{ text: '[[HANDOFF]]' }] } }],
+        }),
+      ),
+    )
 
     const res = await generateReply({
       config: config(),
@@ -100,7 +136,12 @@ describe('generateReply — Google Gemini', () => {
   })
 
   it('throws empty_response when text is missing or blank', async () => {
-    h.generateContent.mockResolvedValue({ text: '   ' })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        okResponse({ candidates: [{ content: { parts: [{ text: '   ' }] } }] }),
+      ),
+    )
 
     await expect(
       generateReply({
@@ -112,12 +153,19 @@ describe('generateReply — Google Gemini', () => {
   })
 
   it('maps invalid API key errors (400 API_KEY_INVALID and 401/403) to invalid_key', async () => {
-    h.generateContent.mockRejectedValueOnce(
-      new ApiError({
-        status: 400,
-        message: JSON.stringify({ error: { message: 'API key not valid. Please pass a valid API key.' } }),
-      }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        errResponse(400, {
+          error: { message: 'API key not valid. Please pass a valid API key.' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        errResponse(401, {
+          error: { message: '' },
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
 
     await expect(
       generateReply({
@@ -126,10 +174,6 @@ describe('generateReply — Google Gemini', () => {
         messages: [{ role: 'user', content: 'ping' }],
       }),
     ).rejects.toMatchObject({ code: 'invalid_key', status: 401 })
-
-    h.generateContent.mockRejectedValueOnce(
-      new ApiError({ status: 403, message: 'Forbidden' }),
-    )
 
     await expect(
       generateReply({
@@ -141,8 +185,11 @@ describe('generateReply — Google Gemini', () => {
   })
 
   it('maps 429 to rate_limited', async () => {
-    h.generateContent.mockRejectedValue(
-      new ApiError({ status: 429, message: 'Quota exceeded' }),
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        errResponse(429, { error: { message: 'Quota exceeded' } }),
+      ),
     )
 
     await expect(
@@ -155,7 +202,10 @@ describe('generateReply — Google Gemini', () => {
   })
 
   it('maps timeout/abort errors to timeout', async () => {
-    h.generateContent.mockRejectedValue(new DOMException('Timed out', 'TimeoutError'))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new DOMException('Timed out', 'TimeoutError')),
+    )
 
     await expect(
       generateReply({
@@ -167,7 +217,10 @@ describe('generateReply — Google Gemini', () => {
   })
 
   it('maps generic network errors to AiError', async () => {
-    h.generateContent.mockRejectedValue(new TypeError('fetch failed'))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new TypeError('fetch failed')),
+    )
 
     await expect(
       generateReply({

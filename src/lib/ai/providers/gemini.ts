@@ -1,4 +1,3 @@
-import { ApiError, GoogleGenAI, type Content } from '@google/genai'
 import { AiError, type ChatMessage, type ProviderResult } from '../types'
 import { MAX_OUTPUT_TOKENS } from '../defaults'
 import {
@@ -12,6 +11,25 @@ import { getT } from '@/lib/i18n/translate'
 const t = getT('LibErrors')
 
 const PROVIDER_NAME = 'Google Gemini'
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models'
+
+interface GeminiContent {
+  role: 'user' | 'model'
+  parts: { text: string }[]
+}
+
+interface GeminiResponse {
+  candidates?: {
+    content?: {
+      parts?: { text?: string }[]
+    }
+  }[]
+  usageMetadata?: {
+    promptTokenCount?: number
+    candidatesTokenCount?: number
+    totalTokenCount?: number
+  }
+}
 
 /**
  * Gemini expects alternating `user` / `model` content turns starting with
@@ -19,7 +37,7 @@ const PROVIDER_NAME = 'Google Gemini'
  * greeting so the transcript begins with the customer, and map roles to
  * Gemini's shape.
  */
-function normalizeForGemini(messages: ChatMessage[]): Content[] {
+function normalizeForGemini(messages: ChatMessage[]): GeminiContent[] {
   const merged = mergeConsecutive(messages)
   while (merged.length > 0 && merged[0].role === 'assistant') {
     merged.shift()
@@ -38,89 +56,97 @@ function normalizeForGemini(messages: ChatMessage[]): Content[] {
   }))
 }
 
-function extractGeminiErrorDetail(err: ApiError): string {
-  const msg = err.message?.trim() ?? ''
-  if (!msg) return ''
+async function geminiHttpError(res: Response): Promise<AiError> {
+  let detail = ''
   try {
-    const parsed = JSON.parse(msg) as { error?: { message?: string } }
-    if (typeof parsed?.error?.message === 'string' && parsed.error.message.trim()) {
-      return parsed.error.message.trim()
-    }
+    const body = (await res.json()) as { error?: { message?: string } | string }
+    detail =
+      typeof body?.error === 'string'
+        ? body.error
+        : (body?.error?.message ?? '')
   } catch {
-    // Plain-text error message.
-  }
-  return msg
-}
-
-function mapGeminiError(err: unknown): AiError {
-  if (err instanceof AiError) return err
-
-  if (
-    (err instanceof DOMException &&
-      (err.name === 'TimeoutError' || err.name === 'AbortError')) ||
-    (err instanceof Error &&
-      (err.name === 'TimeoutError' || err.name === 'AbortError'))
-  ) {
-    return new AiError(t('ai.timeout'), {
-      code: 'timeout',
-      status: 504,
-    })
+    // Non-JSON error body — fall back to status line.
   }
 
-  if (err instanceof ApiError) {
-    const status = err.status
-    const detail = extractGeminiErrorDetail(err)
-    const isInvalidKey =
-      status === 401 ||
-      status === 403 ||
-      (status === 400 && /API_KEY_INVALID|API key not valid/i.test(detail))
+  const { status } = res
+  const isInvalidKey =
+    status === 401 ||
+    status === 403 ||
+    (status === 400 && /API_KEY_INVALID|API key not valid/i.test(detail))
 
-    const code = isInvalidKey
-      ? 'invalid_key'
-      : status === 429
-        ? 'rate_limited'
-        : 'provider_error'
-    const base =
-      code === 'invalid_key'
-        ? t('ai.invalidKey', { provider: PROVIDER_NAME })
-        : code === 'rate_limited'
-          ? t('ai.rateLimited', { provider: PROVIDER_NAME })
-          : t('ai.apiError', { provider: PROVIDER_NAME, status: String(status) })
+  const code = isInvalidKey
+    ? 'invalid_key'
+    : status === 429
+      ? 'rate_limited'
+      : 'provider_error'
+  const base =
+    code === 'invalid_key'
+      ? t('ai.invalidKey', { provider: PROVIDER_NAME })
+      : code === 'rate_limited'
+        ? t('ai.rateLimited', { provider: PROVIDER_NAME })
+        : t('ai.apiError', { provider: PROVIDER_NAME, status: String(status) })
 
-    return new AiError(detail ? `${base}: ${detail}` : base, {
-      code,
-      status: code === 'invalid_key' ? 401 : 502,
-    })
-  }
-
-  return toNetworkError(err)
+  return new AiError(detail ? `${base}: ${detail}` : base, {
+    code,
+    status: code === 'invalid_key' ? 401 : 502,
+  })
 }
 
 /**
- * Call Google Gemini using the official `@google/genai` SDK with the
- * account's own API key. Returns raw assistant text + normalized token
- * usage (handoff parsing happens in `generateReply`).
+ * Call the Gemini Developer API (`v1beta/models/{model}:generateContent`)
+ * directly via `fetch` with the `x-goog-api-key` header. Avoids SDK
+ * runtime quirks with `AQ.` authorization keys on serverless platforms
+ * and matches the OpenAI/Anthropic provider adapters in this directory.
  */
 export async function generateGemini(args: ProviderArgs): Promise<ProviderResult> {
   const { apiKey, model, systemPrompt, messages, timeoutMs } = args
-  const ai = new GoogleGenAI({ apiKey })
+  const cleanModel = model.trim().replace(/^models\//, '')
+  const url = `${GEMINI_BASE_URL}/${encodeURIComponent(cleanModel)}:generateContent`
 
-  let response
+  let res: Response
   try {
-    response = await ai.models.generateContent({
-      model,
-      contents: normalizeForGemini(messages),
-      config: {
-        systemInstruction: systemPrompt,
-        maxOutputTokens: MAX_OUTPUT_TOKENS,
-        abortSignal: AbortSignal.timeout(timeoutMs),
+    res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey.trim(),
+        'Content-Type': 'application/json',
       },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: systemPrompt }],
+        },
+        contents: normalizeForGemini(messages),
+        generationConfig: {
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+        },
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (err) {
-    throw mapGeminiError(err)
+    if (
+      (err instanceof DOMException &&
+        (err.name === 'TimeoutError' || err.name === 'AbortError')) ||
+      (err instanceof Error &&
+        (err.name === 'TimeoutError' || err.name === 'AbortError'))
+    ) {
+      throw new AiError(t('ai.timeout'), {
+        code: 'timeout',
+        status: 504,
+      })
+    }
+    throw toNetworkError(err)
   }
 
-  const text = response?.text?.trim()
+  if (!res.ok) {
+    throw await geminiHttpError(res)
+  }
+
+  const data = (await res.json().catch(() => null)) as GeminiResponse | null
+  const text = data?.candidates?.[0]?.content?.parts
+    ?.map((p) => (typeof p.text === 'string' ? p.text : ''))
+    .join('')
+    .trim()
+
   if (!text) {
     throw new AiError(t('ai.emptyResponse', { provider: PROVIDER_NAME }), {
       code: 'empty_response',
@@ -128,9 +154,9 @@ export async function generateGemini(args: ProviderArgs): Promise<ProviderResult
   }
 
   const usage = normalizeUsage({
-    prompt: response.usageMetadata?.promptTokenCount,
-    completion: response.usageMetadata?.candidatesTokenCount,
-    total: response.usageMetadata?.totalTokenCount,
+    prompt: data?.usageMetadata?.promptTokenCount,
+    completion: data?.usageMetadata?.candidatesTokenCount,
+    total: data?.usageMetadata?.totalTokenCount,
   })
 
   return { text, usage }
