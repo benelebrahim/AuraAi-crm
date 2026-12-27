@@ -1,0 +1,99 @@
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const PORT = Number(process.env.PORT) || 3333
+const DEFAULT_URL = (process.env.AURAAI_URL || 'https://auraai-crm.netlify.app')
+  .trim()
+  .replace(/\/+$/, '')
+const DEFAULT_KEY = (process.env.AURAAI_API_KEY || '').trim()
+
+const htmlPath = path.join(__dirname, 'index.html')
+
+function sendJson(res, status, payload) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
+  res.end(JSON.stringify(payload))
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+    const html = fs.readFileSync(htmlPath, 'utf8')
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+    res.end(html)
+    return
+  }
+
+  if (req.method === 'GET' && req.url === '/api/config') {
+    sendJson(res, 200, {
+      url: DEFAULT_URL,
+      hasEnvKey: Boolean(DEFAULT_KEY),
+    })
+    return
+  }
+
+  if (req.method === 'POST' && req.url === '/api/send') {
+    let raw = ''
+    for await (const chunk of req) raw += chunk
+    let body
+    try {
+      body = JSON.parse(raw || '{}')
+    } catch {
+      sendJson(res, 400, { error: 'Invalid JSON body' })
+      return
+    }
+
+    const baseUrl = (String(body.url || DEFAULT_URL)).trim().replace(/\/+$/, '')
+    const apiKey = (String(body.apiKey || DEFAULT_KEY)).trim()
+    const from = String(body.from || '').trim()
+    const name = String(body.name || '').trim()
+    const text = String(body.text || '').trim()
+
+    if (!apiKey) {
+      sendJson(res, 400, {
+        error:
+          'Aucune clé API configurée. Créez-en une dans AuraAI → Paramètres → Clés API (scope messages:send) et collez-la dans ⚙️ ou dans demo-chat/.env.',
+      })
+      return
+    }
+    if (!from || !text) {
+      sendJson(res, 400, { error: 'Le numéro et le message sont requis.' })
+      return
+    }
+
+    try {
+      const upstream = await fetch(`${baseUrl}/api/v1/bridge/inbound`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          name: name || undefined,
+          text,
+          message_id: `demo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        }),
+      })
+      const data = await upstream.json().catch(() => ({}))
+      sendJson(res, upstream.status, data)
+    } catch (err) {
+      sendJson(res, 502, {
+        error: `Impossible de joindre AuraAI (${err instanceof Error ? err.message : String(err)})`,
+      })
+    }
+    return
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+  res.end('Not found')
+})
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`\n  AuraAI WhatsApp Demo Chat running at: http://localhost:${PORT}`)
+  console.log(`  Target AuraAI URL: ${DEFAULT_URL}`)
+  console.log(
+    `  API key from .env: ${DEFAULT_KEY ? 'loaded' : 'not set (paste in the ⚙️ drawer)'}\n`,
+  )
+})
