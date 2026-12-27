@@ -48,7 +48,7 @@ const PROVIDER_LABEL: Record<Exclude<AiProvider, 'openai_compatible'>, string> =
 const KEY_PLACEHOLDER: Record<AiProvider, string> = {
   openai: 'sk-...',
   anthropic: 'sk-ant-...',
-  gemini: 'AIza...',
+  gemini: 'AIza... / AQ...',
   openai_compatible: 'your-api-key',
 };
 
