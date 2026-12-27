@@ -2,10 +2,15 @@ import {
   AiError,
   type AiConfig,
   type AiUsage,
+  type BookingInfo,
   type ChatMessage,
   type GenerateResult,
 } from './types'
-import { HANDOFF_SENTINEL, aiRequestTimeoutMs } from './defaults'
+import {
+  BOOKING_SENTINEL_PREFIX,
+  HANDOFF_SENTINEL,
+  aiRequestTimeoutMs,
+} from './defaults'
 import { generateOpenAi } from './providers/openai'
 import { generateOpenAiCompatible } from './providers/openai-compatible'
 import { generateAnthropic } from './providers/anthropic'
@@ -60,18 +65,65 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
   return parseGeneration(result.text, result.usage)
 }
 
+const BOOKING_TAG_RE = /\[\[BOOKING:([\s\S]*?)\]\]/g
+
+function extractBooking(raw: string): {
+  cleaned: string
+  booking: BookingInfo | null
+} {
+  if (!raw.includes(BOOKING_SENTINEL_PREFIX)) {
+    return { cleaned: raw, booking: null }
+  }
+
+  let booking: BookingInfo | null = null
+  const cleaned = raw.replace(BOOKING_TAG_RE, (_match, inner: string) => {
+    if (!booking) {
+      try {
+        const parsed = JSON.parse(inner.trim()) as Partial<BookingInfo>
+        if (parsed && typeof parsed === 'object') {
+          const patient =
+            typeof parsed.patient === 'string' && parsed.patient.trim()
+              ? parsed.patient.trim()
+              : 'Patient'
+          const service =
+            typeof parsed.service === 'string' && parsed.service.trim()
+              ? parsed.service.trim()
+              : 'Consultation'
+          const date =
+            typeof parsed.date === 'string' ? parsed.date.trim() : ''
+          const time =
+            typeof parsed.time === 'string' ? parsed.time.trim() : ''
+          const notes =
+            typeof parsed.notes === 'string' && parsed.notes.trim()
+              ? parsed.notes.trim()
+              : undefined
+          if (date || time) {
+            booking = { patient, service, date, time, notes }
+          }
+        }
+      } catch {
+        // Malformed booking JSON — strip tag so it never reaches the patient.
+      }
+    }
+    return ''
+  })
+
+  return { cleaned, booking }
+}
+
 /**
- * Split the raw model output into `{ text, handoff, usage }`. The
- * sentinel can appear alone or trailing a partial reply; either way we
- * treat the turn as a handoff and strip the marker from any remaining
- * text. `usage` is passed straight through (null when the provider
- * didn't report it).
+ * Split the raw model output into `{ text, handoff, usage, booking }`.
+ * Sentinels can appear alone or trailing a reply; either way they are
+ * stripped from the customer-facing text. `usage` is passed straight
+ * through (null when the provider didn't report it).
  */
 export function parseGeneration(
   raw: string,
   usage: AiUsage | null = null,
 ): GenerateResult {
   const handoff = raw.includes(HANDOFF_SENTINEL)
-  const text = raw.split(HANDOFF_SENTINEL).join('').trim()
-  return { text, handoff, usage }
+  const withoutHandoff = raw.split(HANDOFF_SENTINEL).join('')
+  const { cleaned, booking } = extractBooking(withoutHandoff)
+  const text = cleaned.trim()
+  return booking ? { text, handoff, usage, booking } : { text, handoff, usage }
 }

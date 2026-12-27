@@ -7,6 +7,7 @@ import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
+import { recordBookingNotification } from './booking'
 import {
   engineSendText,
   loadAccountMetaCredentials,
@@ -136,7 +137,7 @@ export async function dispatchInboundToAiReply(
       knowledge,
     })
 
-    const { text, handoff, usage } = await generateReply({
+    const { text, handoff, usage, booking } = await generateReply({
       config,
       systemPrompt,
       messages,
@@ -221,6 +222,23 @@ export async function dispatchInboundToAiReply(
       text,
       aiGenerated: true,
     })
+
+    if (booking) {
+      const { data: contactRow } = await db
+        .from('contacts')
+        .select('phone')
+        .eq('id', contactId)
+        .maybeSingle()
+      await recordBookingNotification({
+        db,
+        accountId,
+        ownerUserId: configOwnerUserId,
+        conversationId,
+        contactId,
+        phone: (contactRow?.phone as string | null) ?? null,
+        booking,
+      })
+    }
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
   }

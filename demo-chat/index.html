@@ -410,6 +410,14 @@
             addBubble('err', errMsg);
           } else if (data.reply) {
             addBubble('ai', data.reply);
+            if (data.booking) {
+              const slot = [data.booking.date, data.booking.time].filter(Boolean).join(' à ');
+              const when = data.booked_at_label ? ` • Pris le ${data.booked_at_label}` : '';
+              addBubble(
+                'sys',
+                `✅ RDV enregistré dans Notifications : ${data.booking.patient} — ${data.booking.service}${slot ? ` (${slot})` : ''}${when}`,
+              );
+            }
           } else if (data.handoff) {
             addBubble('sys', 'Transfert humain déclenché : l’IA a mis cette conversation en pause et l’a envoyée à votre équipe dans Boîte de réception.');
           } else if (data.skipped_reason) {

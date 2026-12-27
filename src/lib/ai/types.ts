@@ -57,14 +57,27 @@ export interface ProviderResult {
   usage: AiUsage | null
 }
 
+/** Structured appointment extracted when the AI confirms a booking. */
+export interface BookingInfo {
+  patient: string
+  service: string
+  date: string
+  time: string
+  notes?: string
+  /** ISO timestamp of when the patient confirmed the appointment. */
+  bookedAt?: string
+}
+
 /** Outcome of a generation call. */
 export interface GenerateResult {
-  /** The reply text, with any handoff sentinel stripped. */
+  /** The reply text, with any handoff/booking sentinel stripped. */
   text: string
   /** True when the model asked to hand off to a human (auto-reply mode). */
   handoff: boolean
   /** Provider token usage for this call, or null when unavailable. */
   usage: AiUsage | null
+  /** Extracted appointment details when the model confirmed a booking. */
+  booking?: BookingInfo | null
 }
 
 /**

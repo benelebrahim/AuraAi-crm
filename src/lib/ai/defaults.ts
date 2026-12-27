@@ -26,6 +26,13 @@ export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
  */
 export const HANDOFF_SENTINEL = '[[HANDOFF]]'
 
+/**
+ * Sentinel prefix the model emits at the end of its reply (in auto-reply
+ * mode) when a patient has explicitly confirmed an appointment. Parsed and
+ * stripped by `generateReply` before the message is sent.
+ */
+export const BOOKING_SENTINEL_PREFIX = '[[BOOKING:'
+
 /** Cap on generated reply length — keeps WhatsApp replies short and
  *  bounds token spend on the caller's own key. */
 export const MAX_OUTPUT_TOKENS = 1024
@@ -73,6 +80,11 @@ export function buildSystemPrompt(args: {
   if (mode === 'auto_reply') {
     parts.push(
       `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — reply with exactly ${HANDOFF_SENTINEL} and nothing else. A human agent will then take over. Prefer handing off over guessing.`,
+    )
+    parts.push(
+      'When (and ONLY when) the customer explicitly confirms a specific appointment (with a day/date and time agreed), append this exact hidden tag on a new line at the very end of your confirmation message (the system strips it before sending to the customer): ' +
+        `${BOOKING_SENTINEL_PREFIX}{"patient":"<name>","service":"<service or motif>","date":"<agreed day/date>","time":"<agreed time>","notes":"<short optional note>"}]]` +
+        '. Use valid single-line JSON inside the tag. Never emit this tag if the patient is only asking questions or has not yet confirmed the slot.',
     )
   }
 

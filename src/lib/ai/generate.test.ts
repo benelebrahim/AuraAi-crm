@@ -74,6 +74,32 @@ describe('parseGeneration', () => {
       usage,
     })
   })
+
+  it('extracts and strips a valid booking sentinel', () => {
+    const raw =
+      'Votre RDV est confirmé !\n[[BOOKING:{"patient":"Yassine","service":"Détartrage","date":"mardi","time":"14h00","notes":"Première visite"}]]'
+    expect(parseGeneration(raw)).toEqual({
+      text: 'Votre RDV est confirmé !',
+      handoff: false,
+      usage: null,
+      booking: {
+        patient: 'Yassine',
+        service: 'Détartrage',
+        date: 'mardi',
+        time: '14h00',
+        notes: 'Première visite',
+      },
+    })
+  })
+
+  it('strips a malformed booking sentinel without leaking it', () => {
+    const raw = 'Parfait !\n[[BOOKING:{invalid json}]]'
+    expect(parseGeneration(raw)).toEqual({
+      text: 'Parfait !',
+      handoff: false,
+      usage: null,
+    })
+  })
 })
 
 describe('generateReply — OpenAI', () => {

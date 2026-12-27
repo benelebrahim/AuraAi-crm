@@ -12,6 +12,10 @@ import { buildSystemPrompt } from '@/lib/ai/defaults'
 import { buildHandoffSummary } from '@/lib/ai/handoff'
 import { logAiUsage } from '@/lib/ai/usage'
 import { latestUserMessage } from '@/lib/ai/query'
+import {
+  formatBookingTimestamp,
+  recordBookingNotification,
+} from '@/lib/ai/booking'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 
 /**
@@ -303,7 +307,12 @@ export async function POST(request: Request) {
       knowledge,
     })
 
-    const { text: replyText, handoff, usage } = await generateReply({
+    const {
+      text: replyText,
+      handoff,
+      usage,
+      booking,
+    } = await generateReply({
       config,
       systemPrompt,
       messages,
@@ -394,12 +403,30 @@ export async function POST(request: Request) {
       })
       .eq('id', conversationId)
 
+    let savedBooking = null
+    let bookedAtLabel: string | null = null
+    if (booking) {
+      savedBooking = await recordBookingNotification({
+        db,
+        accountId,
+        ownerUserId,
+        conversationId,
+        contactId,
+        phone,
+        booking,
+      })
+      bookedAtLabel = formatBookingTimestamp(
+        new Date(savedBooking.bookedAt ?? Date.now()),
+      )
+    }
+
     return NextResponse.json({
       ok: true,
       conversation_id: conversationId,
       contact_id: contactId,
       reply: replyText,
       handoff: false,
+      ...(savedBooking ? { booking: savedBooking, booked_at_label: bookedAtLabel } : {}),
     })
   } catch (err) {
     return toApiErrorResponse(err)
