@@ -91,7 +91,7 @@ function LoginPageInner() {
             {inviteToken ? (
               <UsersRound className="h-6 w-6 text-primary" />
             ) : (
-              <span className="text-xl font-bold text-primary">A</span>
+              <span className="text-xl font-bold text-primary">M</span>
             )}
           </div>
           <CardTitle className="text-xl text-foreground">

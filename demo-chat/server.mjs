@@ -56,7 +56,7 @@ const server = http.createServer(async (req, res) => {
     if (!apiKey) {
       sendJson(res, 400, {
         error:
-          'Aucune clé API configurée. Créez-en une dans AuraAI → Paramètres → Clés API (scope messages:send) et collez-la dans ⚙️ ou dans demo-chat/.env.',
+          'Aucune clé API configurée. Créez-en une dans MYB AI → Paramètres → Clés API (scope messages:send) et collez-la dans ⚙️ ou dans demo-chat/.env.',
       })
       return
     }
@@ -99,8 +99,8 @@ const server = http.createServer(async (req, res) => {
 })
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  AuraAI WhatsApp Demo Chat running at: http://localhost:${PORT}`)
-  console.log(`  Target AuraAI URL: ${DEFAULT_URL}`)
+  console.log(`\n  MYB AI WhatsApp Demo Chat running at: http://localhost:${PORT}`)
+  console.log(`  Target MYB AI URL: ${DEFAULT_URL}`)
   console.log(
     `  API key from .env: ${DEFAULT_KEY ? 'loaded' : 'not set (paste in the ⚙️ drawer)'}\n`,
   )

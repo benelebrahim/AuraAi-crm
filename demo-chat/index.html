@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AuraAI — Démo WhatsApp</title>
+    <title>MYB AI — Démo WhatsApp</title>
     <style>
       :root {
         --bg: #0b141a;
@@ -237,10 +237,10 @@
   <body>
     <div class="shell">
       <div class="header">
-        <div class="avatar">A</div>
+        <div class="avatar">M</div>
         <div class="title-wrap">
           <div class="title" id="clinicTitle">Clinique Dentaire Atlas</div>
-          <div class="subtitle" id="statusText">En ligne • AuraAI (mode démo local)</div>
+          <div class="subtitle" id="statusText">En ligne • MYB AI (mode démo local)</div>
         </div>
         <button class="icon-btn" id="clearBtn" title="Effacer le chat">🗑</button>
         <button class="icon-btn" id="settingsBtn" title="Paramètres">⚙️</button>
@@ -248,11 +248,11 @@
 
       <div class="settings" id="settingsPanel">
         <label>
-          URL AuraAI
+          URL MYB AI
           <input id="cfgUrl" placeholder="https://auraai-crm.netlify.app" />
         </label>
         <label>
-          Clé API AuraAI (scope messages:send — optionnelle si déjà dans .env)
+          Clé API MYB AI (scope messages:send — optionnelle si déjà dans .env)
           <input id="cfgKey" type="password" placeholder="wacrm_live_..." />
         </label>
         <div class="row">
@@ -278,7 +278,7 @@
 
       <div class="messages" id="messages">
         <div class="bubble sys">
-          Mode démo connecté directement à votre AuraAI &amp; Boîte de réception.
+          Mode démo connecté directement à votre MYB AI &amp; Boîte de réception.
           Changez le numéro dans ⚙️ pour simuler un nouveau patient.
         </div>
       </div>
@@ -361,7 +361,7 @@
 
       document.getElementById('settingsBtn').onclick = () => settingsPanel.classList.toggle('open');
       document.getElementById('clearBtn').onclick = () => {
-        messagesEl.innerHTML = '<div class="bubble sys">Affichage vidé. Changez le numéro dans ⚙️ pour repartir d’un nouveau patient côté AuraAI.</div>';
+        messagesEl.innerHTML = '<div class="bubble sys">Affichage vidé. Changez le numéro dans ⚙️ pour repartir d’un nouveau patient côté MYB AI.</div>';
       };
       cfgKey.addEventListener('input', updateKeyLabel);
       cfgClinic.addEventListener('input', () => {
@@ -421,15 +421,15 @@
           } else if (data.handoff) {
             addBubble('sys', 'Transfert humain déclenché : l’IA a mis cette conversation en pause et l’a envoyée à votre équipe dans Boîte de réception.');
           } else if (data.skipped_reason) {
-            addBubble('sys', `Aucune réponse auto (${data.skipped_reason}). Consultez la conversation dans AuraAI → Boîte de réception.`);
+            addBubble('sys', `Aucune réponse auto (${data.skipped_reason}). Consultez la conversation dans MYB AI → Boîte de réception.`);
           } else {
-            addBubble('sys', 'Message enregistré dans AuraAI.');
+            addBubble('sys', 'Message enregistré dans MYB AI.');
           }
         } catch (err) {
           typing.remove();
           addBubble('err', `Erreur réseau : ${err.message}`);
         } finally {
-          statusText.textContent = 'En ligne • AuraAI (mode démo local)';
+          statusText.textContent = 'En ligne • MYB AI (mode démo local)';
           sendBtn.disabled = false;
           input.focus();
         }

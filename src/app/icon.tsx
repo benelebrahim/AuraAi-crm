@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// Replaces the default Next.js favicon with the AuraAI brand mark —
-// rounded violet square + white "A" monogram. Next.js renders
+// Replaces the default Next.js favicon with the MYB AI brand mark —
+// rounded violet square + white "M" monogram. Next.js renders
 // this at build time and auto-injects <link rel="icon"> into <head>.
 //
 // This route takes precedence over src/app/favicon.ico, which is the
@@ -29,7 +29,7 @@ export default function Icon() {
           fontFamily: "sans-serif",
         }}
       >
-        A
+        M
       </div>
     ),
     { ...size },

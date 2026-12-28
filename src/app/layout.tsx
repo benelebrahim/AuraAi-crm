@@ -30,8 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "AuraAI",
-    template: "%s — AuraAI",
+    default: "MYB AI",
+    template: "%s — MYB AI",
   },
   robots: {
     index: false,

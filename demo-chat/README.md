@@ -1,12 +1,12 @@
-# AuraAI Local WhatsApp Demo Chat
+# MYB AI Local WhatsApp Demo Chat
 
 Zero-dependency, zero-ban-risk WhatsApp-style chat simulator running on `http://localhost:3333` for testing and clinic sales demos.
 
-Every message goes directly to your live **AuraAI** endpoint (`POST /api/v1/bridge/inbound`), saves the contact & thread in **Boîte de réception**, and replies using your real **Gemini** config & handoff rules — **without touching WhatsApp or needing Railway/Baileys.**
+Every message goes directly to your live **MYB AI** endpoint (`POST /api/v1/bridge/inbound`), saves the contact & thread in **Boîte de réception**, and replies using your real **Gemini** config & handoff rules — **without touching WhatsApp or needing Railway/Baileys.**
 
 ## Quick Start
 
-1. In AuraAI → **Paramètres → Clés API**, create an API key with the **`messages:send`** scope (`wacrm_live_...`).
+1. In MYB AI → **Paramètres → Clés API**, create an API key with the **`messages:send`** scope (`wacrm_live_...`).
 2. Start the demo server:
    ```powershell
    cd C:\Users\DeLL\.gemini\antigravity\scratch\auraai-crm\demo-chat
