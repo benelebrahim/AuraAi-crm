@@ -21,11 +21,10 @@ import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 /**
  * POST /api/v1/bridge/inbound
  *
- * Companion endpoint for unofficial WhatsApp Web bridges (e.g. Baileys
- * in `wa-bridge/`) when testing or running AuraAI without an official
- * Meta WABA. Keeps `/api/whatsapp/*` and the Meta settings page intact.
+ * Companion endpoint for testing Raddlik auto-reply locally without an
+ * official Meta WABA. Keeps `/api/whatsapp/*` and the Meta settings page intact.
  *
- * Auth: existing AuraAI public API key (`Authorization: Bearer wacrm_live_...`)
+ * Auth: existing Raddlik public API key (`Authorization: Bearer wacrm_live_...`)
  *       with the `messages:send` scope (create in Paramètres → Clés API).
  *
  * Body: { from: string, text: string, name?: string, message_id?: string }
@@ -226,7 +225,7 @@ export async function POST(request: Request) {
       })
       .eq('id', conversationId)
 
-    // 4. Run AuraAI auto-reply pipeline (same gates as src/lib/ai/auto-reply.ts)
+    // 4. Run Raddlik auto-reply pipeline (same gates as src/lib/ai/auto-reply.ts)
     const config = await loadAiConfig(accountId)
     if (!config || !config.autoReplyEnabled) {
       return NextResponse.json({
@@ -379,7 +378,7 @@ export async function POST(request: Request) {
       })
     }
 
-    // 5. Persist outbound AI reply so it shows up in AuraAI Inbox
+    // 5. Persist outbound AI reply so it shows up in Raddlik Inbox
     const replyIso = new Date().toISOString()
     const { error: replyInsertErr } = await db.from('messages').insert({
       conversation_id: conversationId,

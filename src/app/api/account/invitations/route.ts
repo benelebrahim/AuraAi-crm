@@ -72,7 +72,7 @@ const t = getT("Api");
 //   else gets today's permissive behavior.
 //
 // Set `NEXT_PUBLIC_SITE_URL` in production to ensure invite links
-// always point at your canonical AuraAI domain.
+// always point at your canonical Raddlik domain.
 function parseAllowedHosts(): readonly string[] | null {
   const raw = process.env.ALLOWED_INVITE_HOSTS?.trim();
   if (!raw) return null;

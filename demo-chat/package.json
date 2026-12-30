@@ -1,9 +1,9 @@
 {
-  "name": "myb-ai-demo-chat",
+  "name": "raddlik-demo-chat",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency local WhatsApp chat simulator for safe MYB AI clinic demos (no WhatsApp account or ban risk).",
+  "description": "Zero-dependency local WhatsApp chat simulator for safe Raddlik demos (no WhatsApp account or ban risk).",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs"
   }

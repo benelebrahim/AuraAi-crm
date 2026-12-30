@@ -37,7 +37,7 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Record a confirmed RDV in AuraAI's in-app `notifications` table and,
+ * Record a confirmed RDV in Raddlik's in-app `notifications` table and,
  * when `RESEND_API_KEY` + `CLINIC_NOTIFICATION_EMAIL` are configured,
  * send a formatted French email alert to the clinic via Resend.
  *
@@ -124,7 +124,7 @@ async function sendBookingEmail(args: {
   if (to.length === 0) return
 
   const from =
-    process.env.RESEND_FROM_EMAIL?.trim() || 'MYB AI <onboarding@resend.dev>'
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Raddlik <onboarding@resend.dev>'
   const siteUrl = (
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://auraai-crm.netlify.app'
   ).replace(/\/+$/, '')
@@ -145,7 +145,7 @@ async function sendBookingEmail(args: {
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;">
       <h2 style="margin:0 0 8px;color:#111827;">Nouveau rendez-vous confirmé</h2>
       <p style="margin:0 0 20px;color:#6b7280;font-size:14px;">
-        L'assistant MYB AI vient de confirmer un nouveau rendez-vous sur WhatsApp.
+        L'assistant Raddlik vient de confirmer un nouveau rendez-vous sur WhatsApp.
       </p>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
         ${rows

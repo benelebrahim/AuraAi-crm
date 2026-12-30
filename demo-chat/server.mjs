@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT) || 3333
-const DEFAULT_URL = (process.env.AURAAI_URL || 'https://auraai-crm.netlify.app')
+const DEFAULT_URL = (process.env.RADDLIK_URL || 'https://auraai-crm.netlify.app')
   .trim()
   .replace(/\/+$/, '')
-const DEFAULT_KEY = (process.env.AURAAI_API_KEY || '').trim()
+const DEFAULT_KEY = (process.env.RADDLIK_API_KEY || '').trim()
 
 const htmlPath = path.join(__dirname, 'index.html')
 
@@ -23,6 +23,15 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
     res.end(html)
     return
+  }
+
+  if (req.method === 'GET' && req.url === '/raddlik-logo.jpg') {
+    const logoPath = path.join(__dirname, 'raddlik-logo.jpg')
+    if (fs.existsSync(logoPath)) {
+      res.writeHead(200, { 'Content-Type': 'image/jpeg' })
+      res.end(fs.readFileSync(logoPath))
+      return
+    }
   }
 
   if (req.method === 'GET' && req.url === '/api/config') {
@@ -56,7 +65,7 @@ const server = http.createServer(async (req, res) => {
     if (!apiKey) {
       sendJson(res, 400, {
         error:
-          'Aucune clé API configurée. Créez-en une dans MYB AI → Paramètres → Clés API (scope messages:send) et collez-la dans ⚙️ ou dans demo-chat/.env.',
+          'Aucune clé API configurée. Créez-en une dans Raddlik → Paramètres → Clés API (scope messages:send) et collez-la dans ⚙️ ou dans demo-chat/.env.',
       })
       return
     }
@@ -99,8 +108,8 @@ const server = http.createServer(async (req, res) => {
 })
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  MYB AI WhatsApp Demo Chat running at: http://localhost:${PORT}`)
-  console.log(`  Target MYB AI URL: ${DEFAULT_URL}`)
+  console.log(`\n  Raddlik WhatsApp Demo Chat running at: http://localhost:${PORT}`)
+  console.log(`  Target Raddlik URL: ${DEFAULT_URL}`)
   console.log(
     `  API key from .env: ${DEFAULT_KEY ? 'loaded' : 'not set (paste in the ⚙️ drawer)'}\n`,
   )

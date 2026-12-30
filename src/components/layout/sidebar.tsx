@@ -188,9 +188,11 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             close button is hidden since the sidebar is always-visible. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
-              M
-            </div>
+            <img
+              src="/raddlik-logo.jpg"
+              alt="Raddlik"
+              className="h-8 w-8 rounded-lg border border-border bg-white object-contain p-0.5"
+            />
             <span className="text-sm font-semibold text-foreground">
               {t("title")}
             </span>

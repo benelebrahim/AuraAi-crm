@@ -30,15 +30,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "MYB AI",
-    template: "%s — MYB AI",
+    default: "Raddlik",
+    template: "%s — Raddlik",
   },
   robots: {
     index: false,
     follow: false,
   },
   icons: {
-    icon: [{ url: "/icon" }],
+    icon: [{ url: "/raddlik-logo.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/raddlik-logo.jpg", type: "image/jpeg" }],
   },
   formatDetection: {
     email: false,

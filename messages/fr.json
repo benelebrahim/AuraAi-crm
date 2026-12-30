@@ -17,7 +17,7 @@
     "linkInvalid": "Ce lien n’a pas pu être utilisé pour vous connecter. Si vous confirmiez votre adresse e-mail, elle est peut-être déjà vérifiée : connectez-vous simplement ci-dessous. Pour réinitialiser votre mot de passe, demandez un nouveau lien et ouvrez-le dans le même navigateur."
   },
   "Sidebar": {
-    "title": "MYB AI",
+    "title": "Raddlik",
     "primaryNav": "Navigation principale",
     "dashboard": "Tableau de bord",
     "inbox": "Boîte de réception",
@@ -1721,7 +1721,7 @@
       "done": "Terminé",
       "dialogTitle": "Inviter un collaborateur",
       "networkError": "Impossible de joindre le serveur. Voulez-vous réessayer ?",
-      "fallbackAccountName": "notre compte MYB AI",
+      "fallbackAccountName": "notre compte Raddlik",
       "dialogDesc": "Générez un lien d'invitation à usage unique. Partagez-le via WhatsApp, Slack ou tout autre canal de votre choix — aucun service d'e-mail n'est requis.",
       "roleLabel": "Rôle",
       "validForLabel": "Validité du lien",
@@ -1738,7 +1738,7 @@
       "labelTooLong": "Le libellé doit comporter au maximum {max} caractères",
       "copied": "Lien d'invitation copié",
       "clipboardBlocked": "Presse-papiers bloqué — copiez le lien manuellement",
-      "whatsappMessage": "Rejoignez {accountName} sur MYB AI via ce lien (valable {expiresInDays} jours) : {url}",
+      "whatsappMessage": "Rejoignez {accountName} sur Raddlik via ce lien (valable {expiresInDays} jours) : {url}",
       "createFailed": "Impossible de créer l'invitation"
     },
     "tagsAndFields": {
@@ -1859,8 +1859,8 @@
       "saveResubmit": "Enregistrer et soumettre",
       "submitApproval": "Soumettre pour approbation",
       "deleteDialogTitle": "Supprimer le modèle ?",
-      "deleteMetaDesc": "« {name} » sera supprimé de Meta et d'MYB AI. Les campagnes actives utilisant ce modèle échoueront lors de leur prochain envoi. Cette action est irréversible.",
-      "deleteLocalDesc": "« {name} » sera supprimé d'MYB AI. Il n'a jamais été soumis à Meta, aucun nettoyage distant n'est donc nécessaire.",
+      "deleteMetaDesc": "« {name} » sera supprimé de Meta et d'Raddlik. Les campagnes actives utilisant ce modèle échoueront lors de leur prochain envoi. Cette action est irréversible.",
+      "deleteLocalDesc": "« {name} » sera supprimé d'Raddlik. Il n'a jamais été soumis à Meta, aucun nettoyage distant n'est donc nécessaire.",
       "deleting": "Suppression…",
       "delete": "Supprimer",
       "toastLoadFailed": "Impossible de charger les modèles",
@@ -1912,7 +1912,7 @@
       "notConnected": "Non connecté",
       "connectedDesc": "Votre jeton d'accès s'authentifie auprès de Meta. Consultez le statut d'enregistrement ci-dessous pour vérifier si les webhooks sont bien reliés.",
       "notConnectedDesc": "Configurez vos identifiants API Meta ci-dessous pour connecter votre compte WhatsApp Business.",
-      "registered": "Enregistré — Meta transmettra les événements à MYB AI",
+      "registered": "Enregistré — Meta transmettra les événements à Raddlik",
       "notRegistered": "Non enregistré — Meta ne transmettra pas les événements",
       "verifyWithMeta": "Vérifier avec Meta",
       "subscribedSince": "Abonné depuis le {date}. Cliquez sur Vérifier avec Meta si les événements n'arrivent plus.",
@@ -1937,7 +1937,7 @@
       "twoStepPin": "Code PIN de vérification en deux étapes",
       "optional": "(facultatif)",
       "pinPlaceholder": "Code PIN à 6 chiffres depuis Meta WhatsApp Manager",
-      "pinHint": "Nécessaire uniquement pour relier les messages entrants d'un numéro de production. Définissez-le dans Meta Business Manager → Comptes WhatsApp → Numéros de téléphone → Vérification en deux étapes, puis collez-le ici afin qu'MYB AI puisse abonner le numéro — sinon Meta redirige les événements entrants vers la dernière application qui l'a réclamé (un problème fréquent sur les seconds numéros d'un WABA partagé). Les numéros de test Meta n'ont pas de code PIN et sont pré-enregistrés : laissez ce champ vide pour eux. Le laisser vide conserve également un enregistrement existant tel quel.",
+      "pinHint": "Nécessaire uniquement pour relier les messages entrants d'un numéro de production. Définissez-le dans Meta Business Manager → Comptes WhatsApp → Numéros de téléphone → Vérification en deux étapes, puis collez-le ici afin qu'Raddlik puisse abonner le numéro — sinon Meta redirige les événements entrants vers la dernière application qui l'a réclamé (un problème fréquent sur les seconds numéros d'un WABA partagé). Les numéros de test Meta n'ont pas de code PIN et sont pré-enregistrés : laissez ce champ vide pour eux. Le laisser vide conserve également un enregistrement existant tel quel.",
       "webhookTitle": "Configuration du webhook",
       "webhookDesc": "Utilisez cette URL comme URL de rappel (callback) de votre webhook dans le tableau de bord Meta App.",
       "webhookUrl": "URL de rappel du webhook",
@@ -2211,7 +2211,7 @@
     },
     "aiConfig": {
       "title": "Configuration de l'agent IA",
-      "description": "Utilisez votre propre clé API OpenAI, Anthropic, Google Gemini ou OpenAI-compatible API. MYB AI appelle directement le fournisseur avec votre clé — aucuns frais IA par utilisateur, et vos données vous appartiennent. Cela alimente les brouillons de réponses dans la boîte de réception, le bot de réponse automatique et le Terrain de jeu.",
+      "description": "Utilisez votre propre clé API OpenAI, Anthropic, Google Gemini ou OpenAI-compatible API. Raddlik appelle directement le fournisseur avec votre clé — aucuns frais IA par utilisateur, et vos données vous appartiennent. Cela alimente les brouillons de réponses dans la boîte de réception, le bot de réponse automatique et le Terrain de jeu.",
       "adminOnlyConfig": "Seuls les administrateurs et les propriétaires peuvent modifier la configuration IA.",
       "loadFailed": "Impossible de charger la configuration IA",
       "providerAndKey": "Fournisseur et clé",
@@ -2314,7 +2314,7 @@
     "titleJoin": "Créer un compte et rejoindre",
     "title": "Créer un compte",
     "descJoin": "Vérifiez votre adresse e-mail, puis acceptez l’invitation pour rejoindre votre équipe.",
-    "desc": "Commencez avec MYB AI",
+    "desc": "Commencez avec Raddlik",
     "fullNameLabel": "Nom complet",
     "fullNamePlaceholder": "Karim Benali",
     "emailLabel": "E-mail",
@@ -2506,7 +2506,7 @@
     "lastMessage": " Dernier message du client : « {message} »"
   },
   "Metadata": {
-    "description": "MYB AI — CRM WhatsApp IA pour les cliniques médicales et les entreprises locales."
+    "description": "Raddlik — Kayradd lik 3la WhatsApp 24/7 | AI auto-reply & automation pour les entreprises marocaines"
   },
   "Currency": {
     "USD": "Dollar américain",
@@ -2979,7 +2979,7 @@
       "wabaIdDigits": "L'identifiant du compte WhatsApp Business ne doit contenir que des chiffres — copiez-le depuis Meta → WhatsApp → API Setup.",
       "pinDigits": "Le code PIN doit contenir exactement 6 chiffres.",
       "validateFailed": "Échec de la validation de la configuration",
-      "numberLinkedElsewhere": "Ce numéro de téléphone WhatsApp est déjà lié à un autre compte sur cette instance. Chaque numéro ne peut être connecté qu'à un seul utilisateur MYB AI.",
+      "numberLinkedElsewhere": "Ce numéro de téléphone WhatsApp est déjà lié à un autre compte sur cette instance. Chaque numéro ne peut être connecté qu'à un seul utilisateur Raddlik.",
       "encryptFailed": "Échec du chiffrement du jeton. Vérifiez que ENCRYPTION_KEY est une chaîne hexadécimale valide de 64 caractères dans vos variables d'environnement.",
       "updateFailed": "Échec de la mise à jour de la configuration",
       "saveFailed": "Échec de l'enregistrement de la configuration",
