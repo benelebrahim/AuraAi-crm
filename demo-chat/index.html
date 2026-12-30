@@ -249,7 +249,7 @@
       <div class="settings" id="settingsPanel">
         <label>
           URL Raddlik
-          <input id="cfgUrl" placeholder="https://auraai-crm.netlify.app" />
+          <input id="cfgUrl" placeholder="https://raddlik.netlify.app" />
         </label>
         <label>
           Clé API Raddlik (scope messages:send — optionnelle si déjà dans .env)
@@ -350,11 +350,11 @@
         try {
           const res = await fetch('/api/config');
           const data = await res.json();
-          cfgUrl.value = data.url || 'https://auraai-crm.netlify.app';
+          cfgUrl.value = data.url || 'https://raddlik.netlify.app';
           envHasKey = Boolean(data.hasEnvKey);
           if (!envHasKey) settingsPanel.classList.add('open');
         } catch {
-          cfgUrl.value = 'https://auraai-crm.netlify.app';
+          cfgUrl.value = 'https://raddlik.netlify.app';
         }
         updateKeyLabel();
       }

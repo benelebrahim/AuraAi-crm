@@ -126,7 +126,7 @@ async function sendBookingEmail(args: {
   const from =
     process.env.RESEND_FROM_EMAIL?.trim() || 'Raddlik <onboarding@resend.dev>'
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://auraai-crm.netlify.app'
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://raddlik.netlify.app'
   ).replace(/\/+$/, '')
 
   const { booking, bookedAtLabel, phone, slotLabel } = args

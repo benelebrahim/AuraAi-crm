@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT) || 3333
-const DEFAULT_URL = (process.env.RADDLIK_URL || 'https://auraai-crm.netlify.app')
+const DEFAULT_URL = (process.env.RADDLIK_URL || 'https://raddlik.netlify.app')
   .trim()
   .replace(/\/+$/, '')
 const DEFAULT_KEY = (process.env.RADDLIK_API_KEY || '').trim()
